@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Alumni Login</title>
+  </head>
+  <body>
+
+  <h2>Ranen Alumni Login</h2>
+
+  <input id="index" placeholder="Index (44739207XXX)">
+  <br><br>
+
+  <input id="password" type="password" placeholder="Password">
+  <br><br>
+
+  <button onclick="login()">Login</button>
+
+  <p id="msg"></p>
+
+  <script type="module">
+
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword } 
+  from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
+
+  import { getFirestore, doc, getDoc } 
+  from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDdvbqjLe2EWogHhh7fohuz3FPoQmg-LKg",
+      authDomain: "ranen-alumni-2025.firebaseapp.com",
+        projectId: "ranen-alumni-2025",
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        function toEmail(index){
+          return index + "@ranen.edu";
+          }
+
+          window.login = async function(){
+
+            const index = document.getElementById("index").value.trim();
+              const password = document.getElementById("password").value;
+                const msg = document.getElementById("msg");
+
+                  const match = index.match(/^44739207(\d{3})$/);
+                    if(!match){
+                        msg.innerText = "Invalid index!";
+                            return;
+                              }
+
+                                try {
+                                    await signInWithEmailAndPassword(auth, toEmail(index), password);
+
+                                        const ref = doc(db, "users", index);
+                                            const snap = await getDoc(ref);
+
+                                                if(!snap.exists()){
+                                                      msg.innerText = "User profile missing!";
+                                                            return;
+                                                                }
+
+                                                                    const user = snap.data();
+
+                                                                        // 🔥 NEW: store full user object
+                                                                            localStorage.setItem("user", JSON.stringify(user));
+
+                                                                                msg.innerText = "Login successful...";
+
+                                                                                    setTimeout(() => {
+                                                                                          window.location.href = "dashboard.html";
+                                                                                              }, 1000);
+
+                                                                                                } catch (e) {
+                                                                                                    msg.innerText = e.message;
+                                                                                                      }
+                                                                                                      }
+
+                                                                                                      </script>
+
+                                                                                                      </body>
+                                                                                                      </html>

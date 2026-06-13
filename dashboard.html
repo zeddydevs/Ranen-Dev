@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Alumni Dashboard</title>
+  </head>
+
+  <body>
+
+  <h2 id="welcome"></h2>
+
+  <button onclick="logout()">Logout</button>
+
+  <div>
+    <h3>WhatsApp Group</h3>
+      <a href="https://chat.whatsapp.com/FT9zKpM5kg6LxwopqPd8lN">
+          Join Group
+            </a>
+            </div>
+
+            <div>
+              <h3>Members</h3>
+                <div id="members"></div>
+                </div>
+
+                <div>
+                  <h3>Posts</h3>
+                    <textarea id="postText"></textarea>
+                      <button onclick="post()">Post</button>
+                        <div id="posts"></div>
+                        </div>
+
+                        <div>
+                          <h3>Chat</h3>
+                            <input id="chatMsg">
+                              <button onclick="send()">Send</button>
+                                <div id="chat"></div>
+                                </div>
+
+                                <script type="module">
+
+                                import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+                                import {
+                                  getFirestore,
+                                    collection,
+                                      addDoc,
+                                        onSnapshot,
+                                          query,
+                                            orderBy,
+                                              serverTimestamp
+                                              } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
+
+                                              const firebaseConfig = {
+                                                apiKey: "AIzaSyDdvbqjLe2EWogHhh7fohuz3FPoQmg-LKg",
+                                                  authDomain: "ranen-alumni-2025.firebaseapp.com",
+                                                    projectId: "ranen-alumni-2025",
+                                                    };
+
+                                                    const app = initializeApp(firebaseConfig);
+                                                    const db = getFirestore(app);
+
+                                                    // 🔥 NEW CLEAN USER SYSTEM
+                                                    const user = JSON.parse(localStorage.getItem("user"));
+
+                                                    if(!user){
+                                                      window.location.href = "login.html";
+                                                      }
+
+                                                      document.getElementById("welcome").innerText =
+                                                        "Welcome " + user.name + " (" + user.index + ")";
+
+                                                        /* MEMBERS */
+                                                        onSnapshot(collection(db, "users"), snap => {
+                                                          let html = "";
+                                                            snap.forEach(d => {
+                                                                html += `<div>${d.data().name}</div>`;
+                                                                  });
+                                                                    document.getElementById("members").innerHTML = html;
+                                                                    });
+
+                                                                    /* POSTS */
+                                                                    onSnapshot(query(collection(db,"posts"), orderBy("time","desc")), snap => {
+                                                                      let html = "";
+                                                                        snap.forEach(d => {
+                                                                            html += `<div>📝 ${d.data().message}</div>`;
+                                                                              });
+                                                                                document.getElementById("posts").innerHTML = html;
+                                                                                });
+
+                                                                                /* CHAT */
+                                                                                onSnapshot(query(collection(db,"chat"), orderBy("time","asc")), snap => {
+                                                                                  let html = "";
+                                                                                    snap.forEach(d => {
+                                                                                        const x = d.data();
+                                                                                            html += `<div><b>${x.name}</b>: ${x.message}</div>`;
+                                                                                              });
+                                                                                                document.getElementById("chat").innerHTML = html;
+                                                                                                });
+
+                                                                                                /* POST */
+                                                                                                window.post = async function(){
+                                                                                                  await addDoc(collection(db,"posts"),{
+                                                                                                      message: document.getElementById("postText").value,
+                                                                                                          time: serverTimestamp()
+                                                                                                            });
+                                                                                                            }
+
+                                                                                                            /* CHAT */
+                                                                                                            window.send = async function(){
+                                                                                                              await addDoc(collection(db,"chat"),{
+                                                                                                                  name: user.name,
+                                                                                                                      message: document.getElementById("chatMsg").value,
+                                                                                                                          time: serverTimestamp()
+                                                                                                                            });
+                                                                                                                            }
+
+                                                                                                                            /* LOGOUT */
+                                                                                                                            window.logout = function(){
+                                                                                                                              localStorage.removeItem("user");
+                                                                                                                                window.location.href = "login.html";
+                                                                                                                                }
+
+                                                                                                                                </script>
+
+                                                                                                                                </body>
+                                                                                                                                </html>

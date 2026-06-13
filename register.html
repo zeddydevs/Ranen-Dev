@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Alumni Register</title>
+  </head>
+  <body>
+
+  <h2>Ranen Alumni Registration 2025</h2>
+
+  <input id="index" placeholder="Index (44739207XXX)">
+  <br><br>
+
+  <input id="name" placeholder="Full Name">
+  <br><br>
+
+  <input id="password" type="password" placeholder="Password">
+  <br><br>
+
+  <button onclick="register()">Register</button>
+
+  <p id="msg"></p>
+
+  <script type="module">
+
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+  import { getFirestore, doc, setDoc, getDoc } 
+  from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
+
+  import { getAuth, createUserWithEmailAndPassword } 
+  from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDdvbqjLe2EWogHhh7fohuz3FPoQmg-LKg",
+      authDomain: "ranen-alumni-2025.firebaseapp.com",
+        projectId: "ranen-alumni-2025",
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        function toEmail(index){
+          return index + "@ranen.edu";
+          }
+
+          window.register = async function(){
+
+            const index = document.getElementById("index").value.trim();
+              const name = document.getElementById("name").value.trim();
+                const password = document.getElementById("password").value;
+
+                  const msg = document.getElementById("msg");
+
+                    const match = index.match(/^44739207(\d{3})$/);
+                      if(!match){
+                          msg.innerText = "Invalid index format!";
+                              return;
+                                }
+
+                                  const num = parseInt(match[1]);
+                                    if(num < 1 || num > 51){
+                                        msg.innerText = "Index not in alumni list!";
+                                            return;
+                                              }
+
+                                                const ref = doc(db, "users", index);
+                                                  const exists = await getDoc(ref);
+
+                                                    if(exists.exists()){
+                                                        msg.innerText = "Already registered!";
+                                                            return;
+                                                              }
+
+                                                                try {
+                                                                    await createUserWithEmailAndPassword(auth, toEmail(index), password);
+
+                                                                        await setDoc(ref, {
+                                                                              name,
+                                                                                    index,
+                                                                                          year: "2025"
+                                                                                              });
+
+                                                                                                  msg.innerText = "Registered successfully! Go to login.";
+
+                                                                                                    } catch (e) {
+                                                                                                        msg.innerText = e.message;
+                                                                                                          }
+                                                                                                          }
+
+                                                                                                          </script>
+
+                                                                                                          </body>
+                                                                                                          </html>
